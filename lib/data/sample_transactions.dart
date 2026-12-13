@@ -11,6 +11,7 @@ import '../models/transaction.dart';
 /// balance card can never disagree with the transactions below it.
 final List<Transaction> sampleTransactions = [
   Transaction(
+    id: 't1',
     title: 'Coffee',
     amount: 15.00,
     category: 'Food',
@@ -18,6 +19,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't2',
     title: 'Grocery Shopping',
     amount: 95.00,
     category: 'Food',
@@ -25,6 +27,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't3',
     title: 'Dinner with Friends',
     amount: 35.00,
     category: 'Food',
@@ -32,6 +35,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't4',
     title: 'Freelance Project Payment',
     amount: 600.00,
     category: 'Freelance',
@@ -39,6 +43,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: true,
   ),
   Transaction(
+    id: 't5',
     title: 'Electricity Bill',
     amount: 65.00,
     category: 'Bills',
@@ -46,6 +51,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't6',
     title: 'New Shoes',
     amount: 110.00,
     category: 'Shopping',
@@ -53,6 +59,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't7',
     title: 'Bus & Rickshaw Fare',
     amount: 30.00,
     category: 'Transport',
@@ -60,6 +67,7 @@ final List<Transaction> sampleTransactions = [
     isIncome: false,
   ),
   Transaction(
+    id: 't8',
     title: 'Monthly Salary',
     amount: 2200.00,
     category: 'Salary',

@@ -17,6 +17,8 @@ IconData categoryIcon(String category) {
       return Icons.shopping_bag;
     case 'Bills':
       return Icons.receipt_long;
+    case 'Health':
+      return Icons.favorite;
     default:
       return Icons.category;
   }
@@ -27,7 +29,14 @@ IconData categoryIcon(String category) {
 class TransactionTile extends StatelessWidget {
   final Transaction transaction;
 
-  const TransactionTile({super.key, required this.transaction});
+  /// Week 2: tapping a row opens the edit form for that transaction.
+  final VoidCallback? onTap;
+
+  const TransactionTile({
+    super.key,
+    required this.transaction,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +46,7 @@ class TransactionTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
+        onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: color.withOpacity(0.12),
           child: Icon(categoryIcon(transaction.category), color: color),

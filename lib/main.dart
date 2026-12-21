@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'data/sample_transactions.dart';
+import 'data/transaction_database.dart';
 import 'models/transaction.dart';
 import 'widgets/balance_card.dart';
 import 'widgets/category_chips.dart';
+import 'widgets/monthly_summary.dart';
 import 'widgets/transaction_form.dart';
 import 'widgets/transaction_tile.dart';
 
@@ -28,14 +29,15 @@ class WalletWaveApp extends StatelessWidget {
   }
 }
 
-/// Week 2: the home screen is now stateful.
+/// Week 3: transactions are loaded from local storage.
 ///
-/// Week 1 could be a `StatelessWidget` because the list never
-/// changed. Now the user can add, edit and delete transactions, so
-/// the screen owns a mutable copy of the sample list
-/// (`_transactions`) and every change goes through `setState` —
-/// which rebuilds the balance card, the category chips and the list
-/// from the same list, so they can never disagree.
+/// Week 2 kept the list only in memory, so restarting the app lost
+/// every change. Now the home screen loads from
+/// [TransactionDatabase] (sqflite on mobile/desktop, browser local
+/// storage on web) and writes every add, edit, delete and undo back
+/// to storage. The balance card, chips, list and monthly summary
+/// are still computed from the same in-memory list, so they can
+/// never disagree with each other.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -44,9 +46,38 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // A copy, not the sample list itself, so edits never mutate the
-  // shared sample data.
-  final List<Transaction> _transactions = List.of(sampleTransactions);
+  final TransactionDatabase _database = TransactionDatabase.instance;
+
+  List<Transaction> _transactions = [];
+  bool _isLoading = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTransactions();
+  }
+
+  Future<void> _loadTransactions() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    try {
+      final transactions = await _database.loadTransactions();
+      if (!mounted) return;
+      setState(() {
+        _transactions = transactions;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = 'Could not load saved transactions.';
+        _isLoading = false;
+      });
+    }
+  }
 
   // Stretch goal: search filters only the displayed list. Totals and
   // chips are always computed from the full list, so searching never
@@ -71,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       isScrollControlled: true,
       builder: (context) => TransactionForm(
         existing: existing,
-        onSave: (transaction) {
+        onSave: (transaction) async {
           setState(() {
             if (existing == null) {
               // Newest first, matching the sample data order.
@@ -83,6 +114,17 @@ class _HomeScreenState extends State<HomeScreen> {
               if (index != -1) _transactions[index] = transaction;
             }
           });
+          if (existing == null) {
+            await _database.insertTransaction(
+              transaction,
+              _transactions,
+            );
+          } else {
+            await _database.updateTransaction(
+              transaction,
+              _transactions,
+            );
+          }
         },
         onDelete: existing == null
             ? null
@@ -91,19 +133,36 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _deleteTransaction(Transaction transaction) {
+  Future<void> _deleteTransaction(Transaction transaction) async {
     final index = _transactions.indexWhere((t) => t.id == transaction.id);
     if (index == -1) return;
     setState(() => _transactions.removeAt(index));
-    // Undo: the deleted row comes back in exactly the same place.
+    await _database.deleteTransaction(transaction.id, _transactions);
+    if (!mounted) return;
+    // Undo: the deleted row comes back in exactly the same place,
+    // and is written back to storage as well.
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Deleted "${transaction.title}"'),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () {
+          onPressed: () async {
             setState(() => _transactions.insert(index, transaction));
+            await _database.insertTransaction(
+              transaction,
+              _transactions,
+            );
           },
+        ),
+      ),
+    );
+  }
+
+  void _openMonthlySummary() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => MonthlySummaryScreen(
+          transactions: List.of(_transactions),
         ),
       ),
     );
@@ -125,13 +184,36 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('WalletWave'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: _isLoading ? null : _openMonthlySummary,
+            icon: const Icon(Icons.bar_chart),
+            tooltip: 'Monthly summary',
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(),
         tooltip: 'Add transaction',
         child: const Icon(Icons.add),
       ),
-      body: SingleChildScrollView(
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_loadError!),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: _loadTransactions,
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                )
+              : SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

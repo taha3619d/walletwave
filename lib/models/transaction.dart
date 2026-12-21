@@ -26,6 +26,33 @@ class Transaction {
     required this.isIncome,
   });
 
+  /// Converts the transaction to a database row.
+  ///
+  /// SQLite has no boolean or date type, so [isIncome] is stored as
+  /// 1/0 and [date] as an ISO-8601 string. The same map is used for
+  /// JSON storage on web, where sqflite is not available.
+  Map<String, Object?> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'amount': amount,
+      'category': category,
+      'date': date.toIso8601String(),
+      'is_income': isIncome ? 1 : 0,
+    };
+  }
+
+  factory Transaction.fromMap(Map<String, Object?> map) {
+    return Transaction(
+      id: map['id'] as String,
+      title: map['title'] as String,
+      amount: (map['amount'] as num).toDouble(),
+      category: map['category'] as String,
+      date: DateTime.parse(map['date'] as String),
+      isIncome: map['is_income'] == 1 || map['is_income'] == true,
+    );
+  }
+
   /// Returns a copy with only the given fields changed.
   /// Used by the edit form: the edited transaction keeps its [id],
   /// so the list can replace the old version in place.

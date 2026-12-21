@@ -1,13 +1,35 @@
 # WalletWave
 
 A personal finance app built with **Flutter**, created as the project
-of the SkillMe App Developer internship (Weeks 1–2 so far).
+of the SkillMe App Developer internship (Weeks 1–3 so far).
 
 WalletWave shows a user's money at a glance: a gradient balance card with
 this month's income and expenses, a row of category summaries, and a list
 of recent transactions — green for money in, red for money out. From
 Week 2 the list is fully editable: add, edit and delete transactions,
-and the balance updates live.
+and the balance updates live. From Week 3 those changes are saved in a
+local database, so they are still there after restarting the app.
+
+## Week 3 Features — Local Database & Monthly Summary
+
+- **sqflite database** — transactions are stored in a local SQLite
+  database (`walletwave.db`) through the `sqflite` package. The
+  `transactions` table stores id, title, amount, category, date and
+  income/expense flag.
+- **Persistent CRUD** — adding, editing, deleting and undoing a
+  delete all write through to storage immediately. Restarting the
+  app reloads the saved transactions instead of resetting to the
+  sample data.
+- **First-launch seed data** — when the database is empty, the 8
+  sample transactions are inserted once as starter data.
+- **Monthly summary** — tap the chart icon in the app bar to see a
+  month-by-month summary: income, expenses, net saved/overspent,
+  transaction count, and spending by category with progress bars.
+  Previous/next month buttons move between months.
+- **Web fallback** — sqflite does not run on Flutter web, so the web
+  build stores the same transaction data as JSON in browser local
+  storage through `shared_preferences`. The UI code is identical;
+  only the storage backend changes.
 
 ## Week 2 Features — Add / Edit / Delete (CRUD)
 
@@ -63,24 +85,25 @@ Run `flutter doctor` first if you want to verify your setup.
 
 - Flutter & Dart
 - Material 3 (`ColorScheme.fromSeed`)
-- No external packages — layout and styling use only the Flutter SDK
-  (`Column`, `Row`, `ListView.builder`, `Container` with `BoxDecoration`
-  gradients)
+- `sqflite` + `path` for the local SQLite database (Week 3)
+- `shared_preferences` for browser local storage on web (Week 3)
 
 ## Project Structure
 
 ```
 lib/
-  main.dart                        App entry point + home screen (stateful, Week 2)
+  main.dart                        App entry point + home screen (loads/saves data)
   models/
-    transaction.dart               Transaction model class (+ id, copyWith)
+    transaction.dart               Transaction model (+ id, copyWith, toMap/fromMap)
   data/
-    sample_transactions.dart       Hardcoded sample data (8 transactions)
+    sample_transactions.dart       Starter data seeded on first launch
+    transaction_database.dart      sqflite database + web local-storage fallback
   widgets/
     balance_card.dart              Gradient balance card
     category_chips.dart            Category count chips (stretch goal)
     transaction_tile.dart          One row of the transaction list (tap to edit)
     transaction_form.dart          Add/Edit bottom-sheet form (Week 2)
+    monthly_summary.dart           Monthly summary screen (Week 3)
 ```
 
 ## Screenshots
@@ -94,4 +117,4 @@ lib/
 ## Author
 
 **Md Mehedi Hossain** — CSE undergraduate at Leading University, Sylhet.
-SkillMe App Developer Internship, Weeks 1–2.
+SkillMe App Developer Internship, Weeks 1–3.

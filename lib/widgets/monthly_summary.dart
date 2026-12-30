@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/transaction.dart';
+import 'category_pie_chart.dart';
 
 const _monthNames = [
   'January',
@@ -29,8 +30,7 @@ class MonthlySummaryScreen extends StatefulWidget {
   const MonthlySummaryScreen({super.key, required this.transactions});
 
   @override
-  State<MonthlySummaryScreen> createState() =>
-      _MonthlySummaryScreenState();
+  State<MonthlySummaryScreen> createState() => _MonthlySummaryScreenState();
 }
 
 class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
@@ -69,12 +69,10 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
         )
         .toList();
 
-    final income = monthly
-        .where((t) => t.isIncome)
-        .fold(0.0, (sum, t) => sum + t.amount);
-    final expenses = monthly
-        .where((t) => !t.isIncome)
-        .fold(0.0, (sum, t) => sum + t.amount);
+    final income =
+        monthly.where((t) => t.isIncome).fold(0.0, (sum, t) => sum + t.amount);
+    final expenses =
+        monthly.where((t) => !t.isIncome).fold(0.0, (sum, t) => sum + t.amount);
     final net = income - expenses;
 
     final expenseByCategory = <String, double>{};
@@ -146,6 +144,8 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
+          CategoryPieChart(expenseByCategory: expenseByCategory),
+          const SizedBox(height: 20),
           if (categories.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),

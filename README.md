@@ -1,7 +1,7 @@
 # WalletWave
 
 A personal finance app built with **Flutter**, created as the project
-of the SkillMe App Developer internship (Weeks 1–3 so far).
+of the SkillMe App Developer internship (Weeks 1–4).
 
 WalletWave shows a user's money at a glance: a gradient balance card with
 this month's income and expenses, a row of category summaries, and a list
@@ -9,6 +9,27 @@ of recent transactions — green for money in, red for money out. From
 Week 2 the list is fully editable: add, edit and delete transactions,
 and the balance updates live. From Week 3 those changes are saved in a
 local database, so they are still there after restarting the app.
+
+## Week 4 Features — Provider, Pie Chart & Budget
+
+- **Provider state management** — all app data now lives in a
+  `WalletProvider` (`ChangeNotifier`) instead of the home screen's
+  own State. The balance card, budget card, chips, list and summary
+  all read from the same provider, and `notifyListeners()` rebuilds
+  them together after every add, edit, delete or undo.
+- **Category pie chart** — the monthly summary now draws an
+  `fl_chart` pie chart of spending by category, with percentage
+  labels on the slices and a colour legend with amounts.
+- **Monthly budget with warning** — set a monthly budget (default
+  $400) from the budget card on the home screen. The progress bar
+  turns orange with a warning once spending passes **80%** of the
+  budget and red once it goes **over 100%**. The budget is saved
+  with `shared_preferences`, so it survives an app restart.
+- **Material 3 polish** — seed-colour Material 3 theme throughout,
+  cards, filled buttons and a custom WalletWave app icon
+  (`assets/app_icon.png`, also used for the web icons).
+- **Release build** — version bumped to `2.0.0+4`. Build the
+  release APK with `flutter build apk --release` (see below).
 
 ## Week 3 Features — Local Database & Monthly Summary
 
@@ -79,6 +100,17 @@ flutter pub get
 flutter run
 ```
 
+To build a release APK (Android):
+
+```bash
+flutter build apk --release
+```
+
+The APK is created at
+`build/app/outputs/flutter-apk/app-release.apk`. If the `android/`
+folder is missing in your copy, run `flutter create .` once first to
+regenerate the platform folders, then build again.
+
 Run `flutter doctor` first if you want to verify your setup.
 
 ## Tech Used
@@ -86,13 +118,17 @@ Run `flutter doctor` first if you want to verify your setup.
 - Flutter & Dart
 - Material 3 (`ColorScheme.fromSeed`)
 - `sqflite` + `path` for the local SQLite database (Week 3)
-- `shared_preferences` for browser local storage on web (Week 3)
+- `shared_preferences` for browser local storage on web (Week 3) and the saved monthly budget (Week 4)
+- `provider` for state management (Week 4)
+- `fl_chart` for the category pie chart (Week 4)
 
 ## Project Structure
 
 ```
 lib/
-  main.dart                        App entry point + home screen (loads/saves data)
+  main.dart                        App entry point + home screen
+  providers/
+    wallet_provider.dart           Provider state: data, totals, budget (Week 4)
   models/
     transaction.dart               Transaction model (+ id, copyWith, toMap/fromMap)
   data/
@@ -104,6 +140,8 @@ lib/
     transaction_tile.dart          One row of the transaction list (tap to edit)
     transaction_form.dart          Add/Edit bottom-sheet form (Week 2)
     monthly_summary.dart           Monthly summary screen (Week 3)
+    budget_card.dart               Monthly budget + 80% warning (Week 4)
+    category_pie_chart.dart        fl_chart pie chart (Week 4)
 ```
 
 ## Screenshots
@@ -117,4 +155,4 @@ lib/
 ## Author
 
 **Md Mehedi Hossain** — CSE undergraduate at Leading University, Sylhet.
-SkillMe App Developer Internship, Weeks 1–3.
+SkillMe App Developer Internship, Weeks 1–4.
